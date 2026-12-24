@@ -1,0 +1,12 @@
+{
+  "_note": "Hand-written from the EIA API v2 documented shape (no API key yet). Replace with a real saved response once you have a key.",
+  "response": {
+    "total": "3",
+    "frequency": "hourly",
+    "data": [
+      {"period": "2026-12-01T00", "respondent": "NYIS", "respondent-name": "New York Independent System Operator", "fueltype": "NG", "type-name": "Natural gas", "value": "8123", "value-units": "megawatthours"},
+      {"period": "2026-12-01T00", "respondent": "NYIS", "respondent-name": "New York Independent System Operator", "fueltype": "NUC", "type-name": "Nuclear", "value": 3311, "value-units": "megawatthours"},
+      {"period": "2026-12-01T00", "respondent": "NYIS", "respondent-name": "New York Independent System Operator", "fueltype": "SUN", "type-name": "Solar", "value": null, "value-units": "megawatthours"}
+    ]
+  }
+}

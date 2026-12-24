@@ -1,0 +1,11 @@
+# Local DuckDB profile. Run dbt from this folder (or use the Makefile), which
+# sets DBT_PROFILES_DIR=. so no ~/.dbt/profiles.yml is needed.
+gridbrew:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('GRIDBREW_DUCKDB_PATH', '../data/gridbrew.duckdb') }}"
+      threads: 1
+      settings:
+        memory_limit: "1GB"

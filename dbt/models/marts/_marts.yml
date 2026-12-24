@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  # ---------------------------------------------------------------- TEMPLATE
+  - name: hourly_carbon
+    description: >
+      Hourly grid carbon intensity per region. Built from half-hourly staging
+      data; uses the measured value where available, else the forecast.
+      Grain: one row per region per UTC hour.
+    data_tests:
+      - not_empty
+      - unique_combination:
+          arguments:
+            columns: ["region", "hour_start_utc"]
+    columns:
+      - name: region
+        description: Grid region code ('GB' now; 'US-NYIS' after exercise 5).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["GB", "US-NYIS"]
+      - name: hour_start_utc
+        description: Start of the hour (UTC).
+        data_tests: [not_null]
+      - name: hour_end_utc
+        data_tests: [not_null]
+      - name: hour_start_local
+        description: Start of the hour on the region's local clock (Europe/London for GB).
+        data_tests: [not_null]
+      - name: intensity_g_per_kwh
+        description: "{{ doc('intensity_g_per_kwh') }}"
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 1000
+      - name: intensity_forecast_g_per_kwh
+        description: Average NESO forecast over the hour.
+      - name: half_hours_in_hour
+        description: How many half-hours fed this hour (2 normally; 1 at the edges of the data).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+                quote: false
+      - name: is_fully_measured
+        description: True when every half-hour in the hour had a measured (not forecast) value.
+        data_tests: [not_null]
+
+  # ---------------------------------------------------------------- STUB
+  - name: cleanest_windows
+    description: >
+      The answer to the project question: for each region and local day, the
+      lowest-carbon contiguous 1, 2 and 3 hour windows.
+    data_tests:
+      - not_empty
+      - unique_combination:
+          arguments:
+            columns: ["region", "date_local", "window_hours"]
+    columns:
+      - name: region
+        data_tests: [not_null]
+      - name: date_local
+        data_tests: [not_null]
+      - name: window_hours
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3]
+                quote: false
+      - name: window_start_local
+        data_tests: [not_null]
+      - name: window_end_local
+        data_tests: [not_null]
+      - name: avg_intensity_g_per_kwh
+        description: "{{ doc('intensity_g_per_kwh') }}"
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 1000

@@ -1,0 +1,10 @@
+[project]
+name = "gridbrew"
+version = "0.1.0"
+description = "When is the cleanest hour to run an espresso machine? GB + US grid carbon pipeline."
+requires-python = ">=3.10"
+# Pinned dependencies live in requirements.txt.
+
+[tool.pytest.ini_options]
+testpaths = ["producers/tests"]
+pythonpath = ["."]

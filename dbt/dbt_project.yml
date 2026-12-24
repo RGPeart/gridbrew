@@ -1,0 +1,24 @@
+name: gridbrew
+version: "0.1.0"
+config-version: 2
+profile: gridbrew
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  # Where the downloaders write NDJSON. CI / `make build-fixtures` points this
+  # at ../data/fixtures instead.
+  raw_path: "../data/raw"
+
+models:
+  gridbrew:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

@@ -1,0 +1,21 @@
+# `dbt build` with no --select uses the default selector below: everything
+# except models tagged `stub` (the ones Ryan still has to write) and their tests.
+# To work on a stub, select it explicitly, e.g.
+#   dbt build --select stg_gb_generation
+# When a stub is finished, delete `stub` from its tags so it joins the default build.
+selectors:
+  - name: built
+    description: Everything except unfinished stub models.
+    default: true
+    definition:
+      union:
+        - method: fqn
+          value: "*"
+        - exclude:
+            - method: tag
+              value: stub
+  - name: stubs
+    description: Only the unfinished stub models and their tests.
+    definition:
+      method: tag
+      value: stub

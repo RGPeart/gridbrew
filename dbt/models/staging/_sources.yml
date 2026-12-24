@@ -1,0 +1,72 @@
+version: 2
+
+sources:
+  - name: neso
+    description: >
+      Great Britain national carbon intensity and generation mix from the NESO
+      Carbon Intensity API (api.carbonintensity.org.uk), downloaded by
+      producers/neso.py as NDJSON. Licence CC BY 4.0.
+    # Freshness: M1 works on a one-off download, so these are loose on purpose.
+    # When live data lands every 30 min (M2) tighten to warn 2h / error 6h.
+    freshness:
+      warn_after: {count: 12, period: hour}
+      error_after: {count: 48, period: hour}
+    loaded_at_field: "cast(fetched_at as timestamp)"
+    tables:
+      - name: gb_intensity
+        description: One row per half-hour (chunks overlap, so duplicates are expected).
+        meta:
+          external_location: "read_json('{{ var(\"raw_path\") }}/gb_intensity/*.ndjson', format = 'newline_delimited')"
+        columns:
+          - name: period_from
+            description: Half-hour start, ISO string like 2026-12-01T00:00Z (UTC).
+            data_tests:
+              - not_null
+          - name: period_to
+            data_tests:
+              - not_null
+          - name: forecast
+            description: Forecast intensity, gCO2/kWh.
+          - name: actual
+            description: Measured intensity, gCO2/kWh. Can be null for the latest periods.
+          - name: intensity_index
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ["very low", "low", "moderate", "high", "very high"]
+          - name: fetched_at
+
+      - name: gb_generation
+        description: One row per half-hour per fuel; perc is the share of generation.
+        meta:
+          external_location: "read_json('{{ var(\"raw_path\") }}/gb_generation/*.ndjson', format = 'newline_delimited')"
+        columns:
+          - name: period_from
+            data_tests:
+              - not_null
+          - name: fuel
+            data_tests:
+              - not_null
+          - name: perc
+
+  - name: eia
+    description: >
+      US hourly generation by fuel type from the EIA API v2
+      (electricity/rto/fuel-type-data), downloaded by producers/eia.py.
+      Public domain; "Source: U.S. Energy Information Administration".
+      Needs EIA_API_KEY, so this may be empty until Ryan has a key.
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 72, period: hour}
+    loaded_at_field: "cast(fetched_at as timestamp)"
+    tables:
+      - name: us_gen_mix
+        meta:
+          external_location: "read_json('{{ var(\"raw_path\") }}/us_gen_mix/*.ndjson', format = 'newline_delimited')"
+        columns:
+          - name: period
+            description: UTC hour start like 2026-12-01T05.
+          - name: respondent
+            description: Balancing authority code, e.g. NYIS.
+          - name: fueltype
+          - name: value_mwh

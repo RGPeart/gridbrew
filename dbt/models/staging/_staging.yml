@@ -1,0 +1,108 @@
+version: 2
+
+models:
+  # ---------------------------------------------------------------- TEMPLATE
+  - name: stg_gb_intensity
+    description: >
+      GB national carbon intensity, one row per half-hour, de-duplicated across
+      overlapping download chunks. Timestamps are UTC.
+    data_tests:
+      - not_empty
+    columns:
+      - name: region
+        description: Grid region code. Always 'GB' here.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["GB"]
+      - name: period_start_utc
+        description: Start of the half-hour (UTC). Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: period_end_utc
+        description: End of the half-hour (UTC), always start + 30 minutes.
+        data_tests:
+          - not_null
+      - name: intensity_forecast_g_per_kwh
+        description: NESO forecast intensity, grams CO2 per kWh.
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 1000
+      - name: intensity_actual_g_per_kwh
+        description: Measured intensity, grams CO2 per kWh. Null for the newest periods.
+        data_tests:
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 1000
+      - name: intensity_index
+        description: NESO's band for the forecast (very low .. very high).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["very low", "low", "moderate", "high", "very high"]
+      - name: fetched_at_utc
+        description: When the downloader fetched this row.
+
+  # ---------------------------------------------------------------- STUBS
+  # Tests are written already; they fail until the model is right.
+  - name: stg_gb_generation
+    description: GB generation mix, one row per half-hour per fuel (share of generation).
+    data_tests:
+      - not_empty
+      - unique_combination:
+          arguments:
+            columns: ["period_start_utc", "fuel"]
+    columns:
+      - name: region
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["GB"]
+      - name: period_start_utc
+        data_tests: [not_null]
+      - name: period_end_utc
+        data_tests: [not_null]
+      - name: fuel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["biomass", "coal", "imports", "gas", "nuclear", "other", "hydro", "solar", "wind"]
+      - name: generation_pct
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+  - name: stg_us_gen_mix
+    description: US hourly generation by fuel type per balancing authority (EIA).
+    data_tests:
+      - not_empty
+      - unique_combination:
+          arguments:
+            columns: ["region", "period_start_utc", "fuel_type"]
+    columns:
+      - name: region
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["US-NYIS"]
+      - name: period_start_utc
+        data_tests: [not_null]
+      - name: period_end_utc
+        data_tests: [not_null]
+      - name: fuel_type
+        data_tests: [not_null]
+      - name: generation_mwh
+        description: Net generation in MWh. Can be negative (e.g. pumped storage).
