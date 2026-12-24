@@ -24,10 +24,9 @@ def get_json(url, params=None, retries=3, timeout=30):
             timeout=timeout,
             headers={"Accept": "application/json", "User-Agent": USER_AGENT},
         )
-        if resp.status_code == 429 or resp.status_code >= 500:
-            if attempt < retries:
-                time.sleep(2 ** (attempt + 1))  # 2, 4, 8 s backoff
-                continue
+        if (resp.status_code == 429 or resp.status_code >= 500) and attempt < retries:
+            time.sleep(2 ** (attempt + 1))  # 2, 4, 8 s backoff
+            continue
         resp.raise_for_status()
         return resp.json()
     raise RuntimeError("unreachable")

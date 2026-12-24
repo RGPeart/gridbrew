@@ -30,7 +30,9 @@ jobs:
         run: python -m pytest -q
       - name: dbt parse
         working-directory: dbt
-        run: dbt parse --vars '{raw_path: ../data/fixtures}'
+        run: |
+          dbt parse --vars '{raw_path: ../data/fixtures}'
       - name: dbt build on committed fixtures (skips stub models)
         working-directory: dbt
-        run: dbt build --vars '{raw_path: ../data/fixtures}'
+        run: |
+          dbt build --vars '{raw_path: ../data/fixtures}'
