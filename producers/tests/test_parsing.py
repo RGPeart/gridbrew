@@ -1,3 +1,4 @@
+import itertools
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,7 +44,7 @@ def test_chunks_cover_range_without_gaps():
     end = datetime(2026, 11, 30, tzinfo=timezone.utc)
     parts = list(neso.chunks(start, end))
     assert parts[0][0] == start and parts[-1][1] == end
-    assert all(a[1] == b[0] for a, b in zip(parts, parts[1:]))
+    assert all(a[1] == b[0] for a, b in itertools.pairwise(parts))
     assert all((e - s).days <= 31 for s, e in parts)  # API limit
 
 
