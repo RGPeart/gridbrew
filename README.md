@@ -1,13 +1,19 @@
 # GridBrew
 
+[![ci](https://github.com/RGPeart/gridbrew/actions/workflows/ci.yml/badge.svg)](https://github.com/RGPeart/gridbrew/actions/workflows/ci.yml)
+
 **When is the cleanest hour to run an espresso machine, in London vs New York?**
 
 GridBrew pulls Great Britain's half-hourly grid carbon intensity and US hourly
 generation mix, models them with dbt on DuckDB, and finds the lowest-carbon
 windows to run power-hungry kit.
 
-> Status: Milestone 1 (offline dbt core) in progress. Streaming (Kafka), Spark,
-> Airflow and CI come in later milestones. Headline numbers will go here once
+**Stack:** Python download scripts, dbt-core + dbt-duckdb (staging views, mart
+tables, generic and singular tests, source freshness, docs), pytest, GitHub
+Actions CI that lints, tests and builds the dbt project on a committed sample.
+
+> Status: Milestone 1 (offline dbt core) in progress. Streaming (Kafka), Spark
+> and Airflow come in later milestones. Headline numbers will go here once
 > `cleanest_windows` is done.
 
 ## Run it (Milestone 1, no Docker)
